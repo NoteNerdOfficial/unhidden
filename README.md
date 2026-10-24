@@ -9,8 +9,37 @@ An Obsidian plugin that reveals hidden dot-folders (`.claude`, `.github`, `.vsco
 - **Live updates**: a recursive watcher keeps revealed folders in sync as files are created, changed, or deleted.
 - **New-path alerts**: a lightweight watcher on the vault root notices freshly created hidden folders/files and nudges you to reveal them.
 - **File-type control**: index only an allowlist of extensions (the default), or flip to indexing every file type.
+  Dotfiles also match on the segment after their leading dot, so `env` in the allowlist covers `.env`,
+  `.env.local` and `.env.example`, and `gitignore` covers `.gitignore`. Files with no extension at all
+  (`LICENSE`, `Makefile`) stay out.
+- **Visible in the file explorer**: indexing a file is not enough for Obsidian to list it — the explorer only
+  draws a row for an extension that maps to a view. Allowlisted extensions Obsidian does not already handle are
+  mapped to the markdown view, so revealed files appear in the sidebar and open as editable text instead of being
+  handed to your default app. Toggle it off under **File types** if it clashes with another plugin.
 - **Exclusions**: folder names like `node_modules` are skipped wherever they appear, so revealing `.expo` or a project folder doesn't flood your index.
 - **Command palette**: `Reveal a hidden folder`, `Hide a revealed folder` (both with fuzzy pickers), and `Rescan revealed folders`.
+
+## A limitation worth knowing
+
+Obsidian reads a file's extension from the last dot in its name. A file whose only dot is the leading one —
+`.env`, `.gitignore`, `.prettierrc` — therefore has *no* extension as far as Obsidian is concerned, so there is
+nothing for an extension mapping to bind to. Those files are indexed (search, links, Bases and other plugins see
+them) but the file explorer will not list them, and opening one hands it to your default app.
+
+Split dotfiles are fine, because their extension comes from the last dot: `.env.local` is extension `local`,
+`.env.example` is `example`, `.eslintrc.json` is `json`. Those are in the default allowlist and show up normally,
+listed under their basename with the extension as a badge. A file named `config.env` works too — only the bare
+form is affected.
+
+**Also show files with no extension** (off by default, under **File types**) covers the bare form by claiming the
+empty extension. The claim cannot be scoped to revealed folders, but in practice its reach is narrow: Obsidian
+does not index extensionless files from ordinary folders at all, so the only ones it can affect are those this
+plugin reveals. A `LICENSE` sitting in a normal folder stayed unindexed and unlisted in testing. It is off by
+default because the claim is still app-wide and undocumented, not because it was observed to cause trouble.
+
+Do note what revealing an `.env` file means: its contents become searchable, show up in Quick switcher, and are
+visible to anything that walks the vault — sync included. That is the point of the feature, but it is worth a
+thought before turning it on in a vault that syncs.
 
 ## How it works
 

@@ -149,6 +149,42 @@ export class UnhiddenSettingTab extends PluginSettingTab {
           }),
       );
 
+    new Setting(containerEl)
+      .setName("Show revealed file types in the file explorer")
+      .setDesc(
+        "Obsidian only lists files whose type it can open, so revealed .env, .gitignore " +
+          "and .ts files stay invisible even once indexed. This maps the allowlisted " +
+          "extensions Obsidian does not already handle to the markdown view, so they are " +
+          "listed and open as editable text. It applies vault-wide, not just inside " +
+          "revealed folders; turn it off if it clashes with another plugin.",
+      )
+      .addToggle((toggle) =>
+        toggle.setValue(this.plugin.settings.showRevealedFileTypes).onChange(async (value) => {
+          this.plugin.settings.showRevealedFileTypes = value;
+          new Notice("Unhidden: applying file type display…");
+          await this.plugin.applyDisplayChanges();
+          this.display();
+        }),
+      );
+
+    if (this.plugin.settings.showRevealedFileTypes) {
+      new Setting(containerEl)
+        .setName("Also show files with no extension")
+        .setDesc(
+          "Obsidian reads a file's extension from the last dot in its name, so .env, .gitignore " +
+            "and .prettierrc have no extension at all and cannot be listed by the setting above. " +
+            "This claims the empty extension to cover them. It applies to every extensionless file " +
+            "in the vault, so ordinary LICENSE and Makefile files become listed and open as text too.",
+        )
+        .addToggle((toggle) =>
+          toggle.setValue(this.plugin.settings.showExtensionlessFiles).onChange(async (value) => {
+            this.plugin.settings.showExtensionlessFiles = value;
+            new Notice("Unhidden: applying file type display…");
+            await this.plugin.applyDisplayChanges();
+          }),
+        );
+    }
+
     if (this.plugin.settings.extensionMode !== "allowlist") return;
 
     let draft = this.plugin.settings.extensionAllowlist.join(", ");

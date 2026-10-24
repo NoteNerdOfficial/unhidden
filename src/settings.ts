@@ -9,6 +9,17 @@ export interface UnhiddenSettings {
   extensionAllowlist: string[];
   /** Folder names skipped entirely wherever they appear (e.g. node_modules). */
   excludedFolderNames: string[];
+  /**
+   * Map allowlisted extensions Obsidian does not already claim to the markdown
+   * view, so revealed files appear in the file explorer and open as text.
+   */
+  showRevealedFileTypes: boolean;
+  /**
+   * Also claim the empty extension, so files Obsidian reads as having no
+   * extension at all — `.env`, `.gitignore`, and genuinely extensionless files
+   * like `LICENSE` — are listed and open as text. Vault-wide and off by default.
+   */
+  showExtensionlessFiles: boolean;
   /** Verbose console logging for troubleshooting. */
   debugLogging: boolean;
 }
@@ -24,6 +35,13 @@ export const DEFAULT_ALLOWLIST: readonly string[] = [
   "astro", "c", "cjs", "cpp", "cs", "css", "go", "html", "java", "js", "json",
   "jsx", "lua", "mjs", "php", "py", "rs", "sh", "toml", "ts", "tsx", "txt",
   "xml", "yaml", "yml",
+  // Extensionless dotfiles, matched on the name after their leading dot
+  "babelrc", "dockerignore", "editorconfig", "env", "eslintrc", "gitattributes",
+  "gitignore", "gitmodules", "npmrc", "nvmrc", "prettierrc",
+  // Suffixes of split dotfiles (`.env.local`). Obsidian reads a name's
+  // extension from its LAST dot, so these have to be listed in their own right
+  // for `.env.local` and friends to be indexed and shown.
+  "example", "local", "production",
 ];
 
 export const DEFAULT_EXCLUDED_FOLDER_NAMES: readonly string[] = ["node_modules"];
@@ -33,6 +51,8 @@ export const DEFAULT_SETTINGS: UnhiddenSettings = {
   extensionMode: "allowlist",
   extensionAllowlist: [...DEFAULT_ALLOWLIST],
   excludedFolderNames: [...DEFAULT_EXCLUDED_FOLDER_NAMES],
+  showRevealedFileTypes: true,
+  showExtensionlessFiles: false,
   debugLogging: false,
 };
 
@@ -56,6 +76,8 @@ export function normalizeSettings(raw: unknown): UnhiddenSettings {
       data.excludedFolderNames !== undefined
         ? stringArray(data.excludedFolderNames)
         : [...DEFAULT_EXCLUDED_FOLDER_NAMES],
+    showRevealedFileTypes: data.showRevealedFileTypes !== false,
+    showExtensionlessFiles: data.showExtensionlessFiles === true,
     debugLogging: data.debugLogging === true,
   };
 }

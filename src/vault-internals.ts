@@ -8,6 +8,24 @@ import type { DataAdapter } from "obsidian";
  * are stable across recent releases but could change; every call site is
  * wrapped so a breakage degrades to a console warning rather than a crash.
  */
+/**
+ * Undocumented view registry. Obsidian's file explorer only draws a row for a
+ * file whose extension maps to a view, so revealed `.env`/`.gitignore`/`.ts`
+ * files stay invisible even once they are in the index. Mapping them to the
+ * markdown view makes them appear and open as editable text. Only extensions
+ * Obsidian does not already claim are touched, and they are released on unload.
+ */
+export interface ViewRegistryInternals {
+  /** Extension (no leading dot, lowercase) to view type. */
+  typeByExtension: Record<string, string>;
+  unregisterExtensions(extensions: string[]): void;
+}
+
+/** The slice of `App` holding the undocumented view registry. */
+export interface AppInternals {
+  viewRegistry?: ViewRegistryInternals;
+}
+
 export interface VaultInternals extends DataAdapter {
   /** Registers a folder node in the vault index. */
   reconcileFolderCreation(vaultPath: string, realPath: string): Promise<void>;

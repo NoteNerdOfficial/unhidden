@@ -114,6 +114,19 @@ export class RevealEngine {
     }
   }
 
+  /**
+   * Conceals and re-reveals everything. Unlike `reconcileAll`, entries that are
+   * still valid are torn down and rebuilt too — the blunt option, needed when a
+   * display setting changes, because the file explorer only creates a row for a
+   * file at the moment it enters the index.
+   */
+  async refreshAll(): Promise<void> {
+    const folders = this.getRevealed();
+    for (const folder of folders) await this.conceal(folder);
+    for (const folder of folders) await this.reveal(folder);
+    logDebug(`Refreshed ${folders.length} revealed path(s)`);
+  }
+
   private async runReconcile(target: string): Promise<void> {
     const kind = await this.kindOnDisk(target);
     if (kind === "missing") {
@@ -426,10 +439,27 @@ export class RevealEngine {
 
   private extensionAllowed(path: string): boolean {
     if (this.indexEverything) return true;
-    const name = path.slice(path.lastIndexOf("/") + 1);
-    const dot = name.lastIndexOf(".");
-    if (dot <= 0) return false;
-    return this.allowlist.has(name.slice(dot + 1).toLowerCase());
+    return this.extensionCandidates(path).some((candidate) => this.allowlist.has(candidate));
+  }
+
+  /**
+   * The names an allowlist entry can match for this path. Any file offers its
+   * trailing extension (`notes.md` -> `md`). A dotfile additionally offers the
+   * segment right after its leading dot, so `env` covers `.env` as well as
+   * `.env.local` and `.env.example`, and `gitignore` covers `.gitignore`.
+   * Files with no extension at all (`LICENSE`, `Makefile`) offer nothing and
+   * never match.
+   */
+  private extensionCandidates(path: string): string[] {
+    const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
+    const candidates: string[] = [];
+    const lastDot = name.lastIndexOf(".");
+    if (lastDot > 0) candidates.push(name.slice(lastDot + 1));
+    if (name.startsWith(".")) {
+      const nextDot = name.indexOf(".", 1);
+      candidates.push(nextDot === -1 ? name.slice(1) : name.slice(1, nextDot));
+    }
+    return candidates.filter(Boolean);
   }
 
   private async kindOnDisk(path: string): Promise<DiskKind> {
