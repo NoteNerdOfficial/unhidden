@@ -23,8 +23,9 @@ An Obsidian plugin that reveals hidden dot-folders (`.claude`, `.github`, `.vsco
 
 Obsidian reads a file's extension from the last dot in its name. A file whose only dot is the leading one —
 `.env`, `.gitignore`, `.prettierrc` — therefore has *no* extension as far as Obsidian is concerned, so there is
-nothing for an extension mapping to bind to. Those files are indexed (search, links, Bases and other plugins see
-them) but the file explorer will not list them, and opening one hands it to your default app.
+nothing for the mapping above to bind to. Those files are indexed either way (search, links, Bases and other
+plugins see them), but listing them in the explorer needs the second toggle described below; without it, opening
+one hands it to your default app.
 
 Split dotfiles are fine, because their extension comes from the last dot: `.env.local` is extension `local`,
 `.env.example` is `example`, `.eslintrc.json` is `json`. Those are in the default allowlist and show up normally,
@@ -45,6 +46,8 @@ thought before turning it on in a vault that syncs.
 
 Obsidian has no public API for indexing hidden paths, so the plugin calls (and patches) a small set of undocumented methods on the desktop `FileSystemAdapter` (`reconcileFolderCreation`, `reconcileFileInternal`, `reconcileDeletion`, and the `listRecursiveChild` / `reconcileFile` entry points). All patches are guarded, installed only while at least one folder is revealed, and fully restored on unload. This also means the plugin is **desktop only**.
 
+Getting a revealed file to *appear* takes a second, separate mechanism. Obsidian's file explorer only draws a row for an extension that maps to a view, so the plugin claims the allowlisted extensions Obsidian does not already own (via the documented `Plugin.registerExtensions`) and maps them to the markdown view. The undocumented `app.viewRegistry` is read only to see which extensions Obsidian already owns — remapping those would break their real viewers — and to hand claims back when the allowlist changes mid-session. Every claim is released on unload. Because a row is created at the moment a file enters the index, changing either display setting forces a full conceal-and-re-reveal.
+
 ## Development
 
 ```sh
@@ -61,7 +64,7 @@ The build bundles `src/main.ts` into `main.js` with esbuild. Copy (or symlink) `
 | --- | --- |
 | `src/main.ts` | Plugin entry point: lifecycle, commands, settings persistence |
 | `src/reveal-engine.ts` | Core: reveals/conceals folders, eager tree indexing, adapter patches |
-| `src/vault-internals.ts` | Typed surface of the undocumented adapter methods |
+| `src/vault-internals.ts` | Typed surface of the undocumented adapter methods and view registry |
 | `src/settings.ts` | Settings shape, defaults, legacy-format migration, input parsing |
 | `src/settings-tab.ts` | Settings UI |
 | `src/folder-pick-modal.ts` | Fuzzy folder picker used by the commands |
