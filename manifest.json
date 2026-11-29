@@ -2,8 +2,9 @@
     "id": "unhidden",
     "name": "Unhidden",
     "description": "Reveal hidden dot-folders (like .claude or .github) in the file explorer, search, and Bases, with live updates, file-type filters, and exclusions.",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "minAppVersion": "1.4.0",
     "isDesktopOnly": true,
-    "author": "NoteNerd"
+    "author": "NoteNerd",
+    "fundingUrl": "https://buymeacoffee.com/notenerd"
 }

@@ -1,5 +1,7 @@
 # Unhidden
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/notenerd)
+
 An Obsidian plugin that reveals hidden dot-folders (`.claude`, `.github`, `.vscode`, and friends) inside your vault. Revealed folders show up in the file explorer, search, the metadata cache, and Bases, and stay live as files change on disk. Nothing on disk is ever modified: revealing and hiding only changes what Obsidian indexes.
 
 ## Features
@@ -72,3 +74,7 @@ The build bundles `src/main.ts` into `main.js` with esbuild. Copy (or symlink) `
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Support
+
+Unhidden is free and built by one person. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/notenerd). It helps keep the plugin maintained.

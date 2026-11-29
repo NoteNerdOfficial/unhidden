@@ -30,6 +30,16 @@ export class UnhiddenSettingTab extends PluginSettingTab {
     this.renderCustomPathSetting(containerEl);
     this.renderFileTypeSettings(containerEl);
     this.renderAdvancedSettings(containerEl);
+
+    new Setting(containerEl).setName("Support").setHeading();
+    new Setting(containerEl)
+      .setName("Buy me a coffee")
+      .setDesc("Unhidden is free and built by one person. If it saves you time, a coffee helps keep it going.")
+      .addButton((btn) =>
+        btn.setButtonText("Buy me a coffee").onClick(() => {
+          window.open("https://buymeacoffee.com/notenerd", "_blank");
+        })
+      );
   }
 
   private async renderFolderList(listEl: HTMLElement): Promise<void> {
